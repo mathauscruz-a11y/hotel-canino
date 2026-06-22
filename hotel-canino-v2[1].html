@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Avaliação Comportamental — Hotel Canino</title>
+<style>
+:root{
+  --teal:#115e59;--teal-d:#0f3f3c;--teal-900:#134e4a;--teal-100:#ccfbf1;--teal-50:#f0fdfa;
+  --bg:#fafaf9;--card:#fff;--line:#e7e5e4;--line2:#d6d3d1;
+  --ink:#1c1917;--muted:#78716c;--faint:#a8a29e;
+  --amber:#b45309;--amber-d:#92400e;--amber-bg:#fffbeb;--amber-line:#fde68a;
+  --emerald:#047857;--emerald-bg:#ecfdf5;--emerald-line:#a7f3d0;
+  --rose:#be123c;--rose-d:#9f1239;--rose-bg:#fff1f2;--rose-line:#fecdd3;
+  --stone:#57534e;--stone-bg:#f5f5f4;--purple:#4f46e5;--purple-bg:#eef2ff;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45}
+button{font-family:inherit;cursor:pointer}
+input,textarea,select{font-family:inherit;font-size:16px}
+:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+
+/* LAYOUT */
+header.top{position:sticky;top:0;z-index:30;background:var(--teal-900);color:#fff;display:flex;align-items:center;gap:8px;padding:11px 14px;padding-top:max(11px,env(safe-area-inset-top));box-shadow:0 1px 6px rgba(0,0,0,.22)}
+header.top .ttl{font-weight:700;line-height:1.1;font-size:15px}
+header.top .sub{font-size:11px;color:#7fd4cb;line-height:1.1}
+header.top button.hbtn{background:none;border:none;color:#fff;display:flex;align-items:center;justify-content:center;padding:7px;border-radius:9px}
+header.top button.hbtn:hover{background:rgba(255,255,255,.12)}
+
+/* progress bar */
+#pbar{height:3px;background:rgba(255,255,255,.15);position:relative;overflow:hidden}
+#pbfill{height:100%;background:#7fd4cb;transition:width .3s;width:0}
+
+main{max-width:780px;margin:0 auto;padding:14px 12px 130px}
+@media(min-width:640px){main{padding:18px 18px 130px}}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.row{display:flex;gap:10px}
+.grid2{display:grid;grid-template-columns:1fr;gap:0 12px}
+@media(min-width:520px){.grid2{grid-template-columns:1fr 1fr}}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+h2.scr{font-size:18px;font-weight:700;margin:0 0 4px}
+.scr-sub{font-size:13px;color:var(--muted);margin-bottom:14px}
+.muted{color:var(--muted)}.faint{color:var(--faint)}
+.trunc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grow{flex:1;min-width:0}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid}
+.b-aprovado{background:var(--emerald-bg);color:var(--emerald);border-color:var(--emerald-line)}
+.b-supervisao{background:var(--amber-bg);color:var(--amber-d);border-color:var(--amber-line)}
+.b-reprovado{background:var(--rose-bg);color:var(--rose-d);border-color:var(--rose-line)}
+.b-sem{background:var(--stone-bg);color:var(--stone);border-color:var(--line2)}
+.b-2dia{background:var(--purple-bg);color:var(--purple);border-color:#c7d2fe}
+
+/* SEARCH + FILTERS */
+.search{position:relative;margin-bottom:10px}
+.search input{width:100%;border:1px solid var(--line2);border-radius:13px;padding:11px 12px 11px 38px;background:#fff}
+.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--faint)}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.filt{padding:5px 12px;border-radius:999px;font-size:13px;font-weight:500;border:1px solid var(--line2);background:#fff;color:var(--stone)}
+.filt.active{background:var(--teal);color:#fff;border-color:var(--teal)}
+
+/* LIST ITEMS */
+.dogli{width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;align-items:center;gap:12px}
+.dogli:hover{border-color:#5eb5ad;box-shadow:0 1px 6px rgba(0,0,0,.05)}
+.avatar{flex:0 0 auto;width:44px;height:44px;border-radius:50%;background:var(--teal-50);color:var(--teal);display:flex;align-items:center;justify-content:center}
+.avatar.lg{width:56px;height:56px;border-radius:16px;background:var(--teal);color:#fff}
+.dogli .nm{font-weight:700}.dogli .meta{font-size:12px;color:var(--muted)}.dogli .meta2{font-size:11px;color:var(--faint);margin-top:1px}
+
+/* STEP WIZARD */
+.wizard-steps{display:flex;gap:0;margin-bottom:18px;background:var(--stone-bg);border-radius:12px;padding:3px;overflow-x:auto}
+.ws{flex:1;min-width:70px;padding:7px 4px;border-radius:9px;font-size:12px;font-weight:600;text-align:center;color:var(--faint);border:none;background:none;white-space:nowrap}
+.ws.active{background:#fff;color:var(--teal-d);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.ws.done{color:var(--teal)}
+.step-panel{display:none}.step-panel.active{display:block}
+
+/* FIELDS */
+label.fld{display:block;margin-bottom:12px}
+label.fld>span{display:block;font-size:13px;font-weight:600;color:#44403c;margin-bottom:4px}
+label.fld input,label.fld textarea,label.fld select{width:100%;border:1px solid var(--line2);border-radius:10px;padding:10px 11px;background:#fff}
+label.fld input:focus,label.fld textarea:focus,label.fld select:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 3px rgba(17,94,89,.14)}
+label.fld .hint{font-size:11px;color:var(--faint);margin-top:3px}
+
+/* PICK / PILLS */
+.pickwrap{margin-bottom:12px}
+.pickwrap>span.lbl{display:block;font-size:13px;font-weight:600;color:#44403c;margin-bottom:6px}
+.pills{display:flex;flex-wrap:wrap;gap:7px}
+.opt{padding:8px 14px;border-radius:999px;font-size:14px;font-weight:500;border:1px solid var(--line2);background:#fff;color:#44403c}
+.opt:hover{border-color:var(--teal)}
+.opt.active{background:var(--teal);color:#fff;border-color:var(--teal)}
+
+/* SCORED ITEMS */
+.scoredbox{background:#fff;border:1px solid var(--line);border-radius:12px;padding:2px 12px}
+.scored{padding:10px 0;border-bottom:1px solid #f5f5f4}.scored:last-child{border-bottom:0}
+.scored .q{font-size:14px;margin-bottom:7px;color:var(--ink)}
+.sopts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.sopt{padding:8px 4px;border-radius:9px;font-size:12px;font-weight:500;border:1px solid var(--line2);background:#fff;color:var(--stone);text-align:center;line-height:1.15}
+.sopt small{display:block;font-size:10px;color:var(--faint)}
+.sopt.active{color:#fff}.sopt.active small{color:rgba(255,255,255,.82)}
+.sopt.active[data-pts="2"]{background:#059669;border-color:#059669}
+.sopt.active[data-pts="1"]{background:#d97706;border-color:#d97706}
+.sopt.active[data-pts="0"]{background:#e11d48;border-color:#e11d48}
+.subtotal{text-align:right;font-size:13px;font-weight:600;color:#44403c;margin-top:6px}
+.obs-bloco textarea{width:100%;border:1px solid var(--line2);border-radius:9px;padding:8px 10px;font-size:13px;margin-top:8px;background:#fafaf9}
+.obs-bloco textarea:focus{border-color:var(--teal);outline:none}
+
+/* TOGGLES */
+.toggle{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;margin-bottom:6px;color:#44403c;font-size:14px}
+.toggle .bx{flex:0 0 auto;width:20px;height:20px;border-radius:5px;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff}
+.toggle.on{background:var(--teal-50);border-color:#5eb5ad}.toggle.on .bx{background:var(--teal);border-color:var(--teal)}
+.toggle.danger.on{background:var(--rose-bg);border-color:var(--rose-line);color:var(--rose-d);font-weight:500}
+.toggle.danger.on .bx{background:var(--rose);border-color:var(--rose)}
+
+/* SECTIONS */
+.sec{margin-bottom:18px}
+.sec>.h{display:flex;align-items:baseline;gap:8px;border-bottom:2px solid #b8e0db;padding-bottom:4px;margin-bottom:10px}
+.sec>.h .t{font-weight:700;color:var(--teal-d);font-size:15px}
+.sec>.h .s{font-size:11px;color:var(--faint)}
+.sec.rose>.h{border-color:var(--rose-line)}.sec.rose>.h .t{color:var(--rose)}
+.sec.stone>.h{border-color:var(--line2)}.sec.stone>.h .t{color:var(--stone)}
+.sec.amber>.h{border-color:var(--amber-line)}.sec.amber>.h .t{color:var(--amber-d)}
+.sec.purple>.h{border-color:#c7d2fe}.sec.purple>.h .t{color:var(--purple)}
+
+/* BUTTONS */
+.btn{border:none;border-radius:12px;padding:12px;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;gap:7px;width:100%;transition:opacity .1s,transform .1s}
+.btn:active{transform:scale(.97)}
+.btn-teal{background:var(--teal);color:#fff}.btn-amber{background:#d97706;color:#fff}
+.btn-rose{background:var(--rose);color:#fff}.btn-stone{background:#292524;color:#fff}
+.btn-ghost{background:#fff;border:1px solid var(--line2);color:var(--muted)}
+.btn-sm{padding:8px 14px;border-radius:9px;font-size:13px;font-weight:600;border:none;display:inline-flex;align-items:center;gap:5px}
+
+.fab{position:fixed;right:18px;bottom:max(18px,env(safe-area-inset-bottom));z-index:25;background:var(--teal);color:#fff;border:none;border-radius:999px;padding:13px 18px 13px 15px;font-weight:700;display:flex;align-items:center;gap:7px;box-shadow:0 4px 16px rgba(17,94,89,.38);font-size:15px}
+.savebar{position:fixed;left:0;right:0;bottom:0;z-index:25;background:#fff;border-top:1px solid var(--line);padding:9px 12px;padding-bottom:max(9px,env(safe-area-inset-bottom));display:flex;gap:10px}
+.savebar .btn{flex:1}
+
+/* TOAST */
+#toast{position:fixed;top:72px;left:50%;transform:translateX(-50%) translateY(-20px);background:#1c1917;color:#fff;border-radius:10px;padding:9px 16px;font-size:14px;font-weight:600;z-index:100;opacity:0;transition:all .25s;pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* PROFILE CARDS */
+.infogrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}
+@media(min-width:520px){.infogrid{grid-template-columns:1fr 1fr 1fr}}
+.info{border-radius:9px;padding:6px 9px;background:var(--stone-bg)}
+.info .k{font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:var(--faint)}
+.info .v{font-size:12px;font-weight:600;color:#44403c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.info.danger{background:var(--rose-bg)}.info.danger .k{color:#fb7185}.info.danger .v{color:var(--rose-d)}
+.info.warn{background:var(--amber-bg)}.info.warn .k{color:#f59e0b}.info.warn .v{color:var(--amber-d)}
+.info.ok{background:var(--emerald-bg)}.info.ok .k{color:#34d399}.info.ok .v{color:var(--emerald)}
+
+/* TIMELINE */
+.tl{position:relative;border-left:2px solid var(--line2);margin-left:10px;padding-left:0;list-style:none}
+.tl>li{margin-left:20px;margin-bottom:12px;position:relative}
+.tl .node{position:absolute;border-radius:50%;box-shadow:0 0 0 4px var(--bg)}
+.tl .node.formal{left:-31px;top:4px;width:20px;height:20px;background:var(--teal);display:flex;align-items:center;justify-content:center}
+.tl .node.diario{left:-29px;top:6px;width:14px;height:14px;background:#d97706}
+.tl .node.seg{left:-29px;top:6px;width:14px;height:14px;background:var(--purple)}
+.tlcard.formal{width:100%;text-align:left;background:#fff;border:1px solid #b8e0db;border-radius:12px;padding:11px}
+.tlcard.formal:hover{box-shadow:0 1px 6px rgba(0,0,0,.06)}
+.tlcard.diario{background:#fffdf5;border:1px solid var(--amber-line);border-radius:12px;padding:11px}
+.tlcard.seg{background:var(--purple-bg);border:1px solid #c7d2fe;border-radius:12px;padding:11px}
+.tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+
+/* BANNER */
+.banner{border-radius:12px;padding:12px;display:flex;gap:9px;align-items:flex-start;font-size:14px;margin-top:10px}
+.banner.rose{background:var(--rose);color:#fff}.banner.amber{background:#d97706;color:#fff}
+.banner.teal{background:var(--teal-50);color:var(--teal-d);border:1px solid #b8e0db}
+
+/* PILL LOCK */
+.pill-lock{opacity:.42;pointer-events:none}
+
+/* CHART */
+.legend{display:flex;gap:14px;font-size:11px;color:var(--faint);margin-top:4px;flex-wrap:wrap}
+
+/* STATS ROW */
+.statsrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:center}
+.stat .sv{font-size:22px;font-weight:700;color:var(--ink)}.stat .sk{font-size:11px;color:var(--muted)}
+
+/* DAILY LOG TABLE */
+table.qtab{width:100%;border-collapse:collapse;font-size:14px}
+table.qtab th{font-weight:600;color:var(--muted);font-size:12px;padding:5px 3px;text-transform:capitalize}
+table.qtab td{padding:5px 3px;text-align:center;border-top:1px solid #f5f5f4}
+table.qtab td.fr{text-align:left;font-weight:600;color:#44403c}
+.qcell{width:30px;height:30px;border-radius:7px;border:1px solid var(--line2);background:#fff;font-size:13px}
+.qcell.on{background:#d97706;border-color:#d97706;color:#fff}
+
+/* MED CONFIRM */
+.medrow{display:flex;align-items:center;gap:8px;background:var(--stone-bg);border-radius:9px;padding:8px 10px;margin-bottom:6px;font-size:13px}
+.medrow input[type=time]{border:1px solid var(--line2);border-radius:7px;padding:4px 8px;background:#fff;font-size:13px;width:90px}
+.medrow .medname{flex:1;font-weight:600}
+
+/* ALERT PILL */
+.alertpill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:var(--rose-bg);color:var(--rose);border:1px solid var(--rose-line)}
+
+/* EMPTY */
+.empty{text-align:center;color:var(--faint);padding:40px 16px}
+.spacer{height:70px}
+
+/* Photo placeholder */
+.photo-wrap{width:80px;height:80px;border-radius:14px;border:2px dashed var(--line2);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:var(--faint);cursor:pointer;overflow:hidden;flex-shrink:0}
+.photo-wrap img{width:100%;height:100%;object-fit:cover}
+
+/* Step instructions */
+.instr{background:var(--teal-50);border:1px solid #b8e0db;border-radius:10px;padding:10px 12px;font-size:13px;color:var(--teal-d);margin-bottom:14px;line-height:1.5}
+.instr b{font-weight:600}
+
+/* Tabs */
+.tabs{display:flex;gap:2px;background:var(--stone-bg);border-radius:10px;padding:3px;margin-bottom:16px}
+.tab{flex:1;padding:7px;border-radius:7px;font-size:13px;font-weight:600;text-align:center;color:var(--faint);border:none;background:none}
+.tab.active{background:#fff;color:var(--teal-d);box-shadow:0 1px 3px rgba(0,0,0,.09)}
+
+/* Feedback modal */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;align-items:center;justify-content:center;padding:16px}
+.modal-bg.open{display:flex}
+.modal{background:#fff;border-radius:18px;padding:20px;max-width:440px;width:100%;max-height:80vh;overflow-y:auto}
+.modal h3{font-size:16px;font-weight:700;margin-bottom:12px}
+
+/* Print styles */
+@media print{header.top,.savebar,.fab,#toast{display:none!important}body{background:#fff}main{padding:0}}
+
+/* Pending dot */
+.dot-amber{display:inline-block;width:8px;height:8px;border-radius:50%;background:#d97706;margin-right:4px;flex-shrink:0}
+</style>
+</head>
+<body>
+<header class="top">
+  <button id="backBtn" class="hbtn" style="display:none" aria-label="Voltar">
+    <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+  </button>
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7fd4cb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.25 16.25h1.5L12 17z"/><path d="m16 14 3 3.3a1 1 0 0 1-.7 1.7H5.7a1 1 0 0 1-.7-1.7L8 14"/><path d="M8 14v.5M16 14v.5"/><path d="M4.42 11.247A13.152 13.152 0 0 0 4 14.556C4 18.728 7.582 21 12 21s8-2.272 8-6.444a11.702 11.702 0 0 0-.493-3.309"/><path d="M14 8a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M8.35 8.65 6.5 7.2A2 2 0 0 1 7.7 3.6l1.9 1.5"/><path d="m15.65 8.65 1.85-1.45a2 2 0 0 0-1.2-3.6l-1.9 1.5"/></svg>
+  <div class="grow"><div class="ttl">Hotel Canino — Avaliação Comportamental</div><div class="sub">Ferramenta interna · monitores</div></div>
+  <button id="expBtn" class="hbtn" title="Exportar dados" style="display:none">
+    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+  </button>
+  <button id="impBtn" class="hbtn" title="Importar / mesclar dados" style="display:none">
+    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+  </button>
+</header>
+<div id="pbar"><div id="pbfill"></div></div>
+<main id="app"></main>
+<div id="float"></div>
+<div id="toast"></div>
+<div id="feedbackModal" class="modal-bg">
+  <div class="modal">
+    <h3 id="fbTitle">Feedback para o tutor</h3>
+    <div id="fbContent"></div>
+    <button class="btn btn-stone" style="margin-top:14px" onclick="document.getElementById('feedbackModal').classList.remove('open')">Fechar</button>
+  </div>
+</div>
+<input type="file" id="fileIn" accept="application/json" style="display:none">
+
+<script>
+"use strict";
+/* ========== ÍCONES ========== */
+const I={
+  dog:'<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M11.25 16.25h1.5L12 17z"/><path d="m16 14 3 3.3a1 1 0 0 1-.7 1.7H5.7a1 1 0 0 1-.7-1.7L8 14"/><path d="M8 14v.5M16 14v.5"/><path d="M4.42 11.247A13.152 13.152 0 0 0 4 14.556C4 18.728 7.582 21 12 21s8-2.272 8-6.444a11.702 11.702 0 0 0-.493-3.309"/><path d="M14 8a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M8.35 8.65 6.5 7.2A2 2 0 0 1 7.7 3.6l1.9 1.5"/><path d="m15.65 8.65 1.85-1.45a2 2 0 0 0-1.2-3.6l-1.9 1.5"/></svg>',
+  clip:'<svg width="11" height="11" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-4"/></svg>',
+  cal:'<svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+  plus:'<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  warn:'<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/></svg>',
+  shield:'<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V5l8-3 8 3Z"/><path d="M12 8v4M12 16h.01"/></svg>',
+  lock:'<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+  act:'<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>',
+  save:'<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>',
+  x:'<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+  edit:'<svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+  msg:'<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+  print:'<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
+  trash:'<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>',
+  paw:'<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/></svg>',
+};
+
+/* ========== UTIL ========== */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>new Date().toISOString().slice(0,10);
+const now=()=>new Date().toISOString();
+const fmtDate=s=>{ if(!s)return"—"; const[y,m,d]=s.split("-"); return d+"/"+m+"/"+y; };
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const daysBetween=(a,b)=>Math.round((new Date(b)-new Date(a))/(86400000));
+const showToast=(msg,dur=2400)=>{ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),dur); };
+const setProgress=pct=>{ $("#pbfill").style.width=pct+"%"; };
+
+/* ========== DB ========== */
+const DB_KEY="petcare_v2";
+const DRAFT_KEY="petcare_draft";
+let DB={dogs:[]};
+function loadDB(){ try{ const r=localStorage.getItem(DB_KEY); if(r) DB=JSON.parse(r); }catch(e){ DB={dogs:[]}; } }
+function saveDB(){ try{ localStorage.setItem(DB_KEY,JSON.stringify(DB)); }catch(e){ showToast("⚠️ Falha ao salvar — espaço cheio"); } }
+function saveDraft(key,data){ try{ localStorage.setItem(DRAFT_KEY+"_"+key,JSON.stringify(data)); }catch(e){} }
+function loadDraft(key){ try{ const r=localStorage.getItem(DRAFT_KEY+"_"+key); return r?JSON.parse(r):null; }catch(e){ return null; } }
+function clearDraft(key){ try{ localStorage.removeItem(DRAFT_KEY+"_"+key); }catch(e){} }
+
+/* ========== DADOS DA FICHA ========== */
+const TEMPERAMENTOS=["Calmo","Ativo","Medroso","Territorialista","Dominante","Sociável"];
+const FOBIAS=["Fogos/barulhos","Carros","Escuro","Água","Veterinário","Crianças"];
+const BLOCO0=[
+  {k:"postura",label:"Postura corporal",opts:["Relaxada","Tensa/rígida"]},
+  {k:"cauda",label:"Cauda",opts:["Solta","Baixa","Rígida/alta tensa"]},
+  {k:"contato",label:"Contato visual",opts:["Tranquilo/evitativo","Fixo e desafiador"]},
+  {k:"vocal",label:"Vocalização",opts:["Equilibrada","Ansiosa","Agressiva"]},
+  {k:"ambiente",label:"Exploração do ambiente",opts:["Explora livremente","Hesitante/cauteloso","Fica acuado/paralisa"]},
+  {k:"separacao",label:"Reação à saída do tutor",opts:["Indiferente","Latidos breves/inquieto","Ansiedade intensa/persegue"]},
+  {k:"calming",label:"Sinais de calming signals",opts:["Nenhum","Ocasionais (boceja, lambe lábios)","Frequentes (vira, cheira chão)"]},
+];
+const BLOCO1=[
+  {q:"Aceita ser tocado (patas, orelha, corpo)",opts:[["Sim",2],["Com resistência",1],["Rosna/tenta morder",0]]},
+  {q:"Toque no focinho — aceita sem reagir",opts:[["Sim",2],["Desconfortável",1],["Rosna/foge/avança",0]]},
+  {q:"Leve contenção (abraço, segurar) — aceita",opts:[["Sim",2],["Tenta sair",1],["Luta/rosna/morde",0]]},
+  {q:"Aceita o uso de guia/peitoral",opts:[["Sim",2],["Puxa demais",1],["Resiste/reage mal",0]]},
+  {q:"Reage bem ao contato da equipe",opts:[["Sociável",2],["Neutro",1],["Aversivo",0]]},
+  {q:"Apresenta medo excessivo",opts:[["Não",2],["Leve",1],["Sim — paralisa ou treme",0]]},
+];
+const BLOCO2=[
+  {q:"1ª introdução: cão de porte menor/sexo oposto",opts:[["Cheira e interage bem",2],["Ignora/evita",1],["Rosna/avança",0]]},
+  {q:"2ª introdução: cão do mesmo sexo/porte",opts:[["Sem conflito",2],["Tensão leve",1],["Escalada de conflito",0]]},
+  {q:"3ª introdução: cão de porte maior",opts:[["Mantém equilíbrio",2],["Submisso/fugitivo",1],["Reativo/agressivo",0]]},
+  {q:"Em grupo calmo: divide espaço sem conflito",opts:[["Sim",2],["Guarda recursos",1],["Ataca/empurra",0]]},
+  {q:"Linguagem corporal no grupo",opts:[["Relaxado/convida a brincar",2],["Tenso/rígido",1],["Sinais de ataque",0]]},
+  {q:"Aceita correções naturais de outros cães",opts:[["Sim",2],["Reage levemente",1],["Escala o conflito",0]]},
+];
+const BLOCO3=[
+  {q:"Brinca sem roubar/brigar",opts:[["Sim",2],["Rouba brinquedo",1],["Protege/agride",0]]},
+  {q:"Aceita petisco com calma",opts:[["Sim",2],["Pega com pressa",1],["Morde/briga",0]]},
+  {q:"Permite outro cão se aproximar na brincadeira",opts:[["Sim",2],["Foge",1],["Rosna/avança",0]]},
+  {q:"Sinais de possessividade (guarda de recurso)",opts:[["Não",2],["Leves — abandona ao pedir",1],["Intensos — defende com força",0]]},
+  {q:"Monta excessiva / perseguição insistente",opts:[["Não observado",2],["Ocasional",1],["Compulsivo/incontrolável",0]]},
+  {q:"Reação a variações de som (porta, barulho súbito)",opts:[["Estável/ignora",2],["Assusta mas recupera",1],["Pânico/reatividade intensa",0]]},
+];
+const PREPARACAO=[
+  "Pátio liberado, com água fresca, brinquedos variados e toca disponíveis",
+  "Horário reservado, fora dos picos de entrada/saída dos alunos",
+  "Tutor orientado a NÃO permanecer no pátio durante a avaliação",
+  "Cães da ambientação escolhidos: 2 equilibrados, sociáveis, sem histórico de provocação",
+  "Equipe extra mantendo demais cães calmos durante a avaliação",
+];
+const LEITURA_PREVIA=["Histórico declarado de agressividade","Possessividade relatada pelo tutor","Medo excessivo / fobia intensa","Reatividade a crianças ou outros cães","Histórico de problemas em outra creche","Já foi expulso de outra creche","Cão não castrado (potencial territorial)","Medicação psicotrópica em uso"];
+const RED_FLAGS=[
+  "Mordida ou tentativa de mordida direcionada a pessoa",
+  "Ataque ou investida a outro cão sem provocação",
+  "Monta compulsiva, insistente e incontrolável",
+  "Agressividade por posse de recurso / possessividade intensa",
+  "Latido descontrolado e contínuo que desestabiliza o grupo",
+  "Reatividade desproporcional ao estímulo apresentado",
+  "Não permite manejo básico de segurança (guia, contenção, separação)",
+  "Pânico total — tremor, prostração, incapacidade de interagir",
+];
+const DECISOES=["Entrada imediata","Adaptação com supervisão","2º dia de avaliação controlada","Reprovação"];
+const DAILY_STATUS=["Calmo","Agitado","Neutro","Atenção","Excelente"];
+const QUICK_FRENTES=["Ambiente","Monitor","Cães"];
+const QUICK_COLS=["explorou","evitou","interagiu","medo"];
+const COMEU_OPTS=["Tudo","Bem","Pouco","Quase nada","Recusou","Vomitou"];
+const FEZES_OPTS=["Normal","Mole","Diarreia","Sangue","Não observado"];
+const AGUA_OPTS=["Normal","Muito","Pouco","Recusou"];
+const INCIDENTE_OPTS=["Nenhum","Briga leve (separado)","Briga intensa","Machucado","Fuga tentada","Outro"];
+
+const FEEDBACK_SCRIPTS={
+  "Entrada imediata":"✅ APROVAÇÃO\n\n«[Nome do cão] se saiu muito bem na avaliação. Ele demonstrou equilíbrio nas interações com outros cães e com a equipe, e pode ingressar no grupo regularmente. Nas primeiras sessões, começaremos com um grupo menor para facilitar a adaptação. Qualquer comportamento diferente observado será comunicado imediatamente.»",
+  "Adaptação com supervisão":"🟡 APROVAÇÃO COM SUPERVISÃO\n\n«[Nome do cão] foi aprovado, mas com um plano de adaptação gradual. Vamos começar com sessões mais curtas (2–3h) e com um grupo selecionado. Acompanharemos de perto a evolução. Recomendo que o tutor mantenha rotinas previsíveis em casa para apoiar esse processo.»",
+  "2º dia de avaliação controlada":"🔵 2º DIA NECESSÁRIO\n\n«Precisamos de uma segunda sessão para concluir a avaliação com segurança. [Nome do cão] mostrou pontos positivos, mas também comportamentos que precisam de mais observação antes de uma decisão final. Neste momento, não é possível aprovar nem reprovar — é mais seguro e justo para todos observar mais uma vez.»",
+  "Reprovação":"🔴 REPROVAÇÃO\n\n«Neste momento, o ambiente coletivo não é o mais adequado para o perfil apresentado por [Nome do cão]. O comportamento observado compromete a segurança do ambiente. Isso não significa que seja um problema permanente — recomendamos adestramento profissional e/ou castração (se aplicável) antes de uma reavaliação futura. Estamos à disposição para indicar profissionais.»",
+};
+
+/* ========== STATUS ========== */
+function statusFromDecision(dec){
+  if(dec==="Entrada imediata") return{key:"aprovado",label:"Aprovado"};
+  if(dec==="Adaptação com supervisão") return{key:"supervisao",label:"Supervisão"};
+  if(dec==="2º dia de avaliação controlada") return{key:"2dia",label:"2º dia"};
+  if(dec==="Reprovação") return{key:"reprovado",label:"Reprovado"};
+  return{key:"sem",label:"Sem avaliação"};
+}
+function lastAssessment(dog){ if(!dog.assessments||!dog.assessments.length)return null; return[...dog.assessments].sort((a,b)=>b.data>a.data?1:-1)[0]; }
+function dogStatus(dog){ const a=lastAssessment(dog); return statusFromDecision(a?a.decisao:null); }
+function hasActiveFlag(dog){ const a=lastAssessment(dog); return a&&a.redFlags&&a.redFlags.length>0; }
+function suggestDecision(total,flag){ if(flag)return"Reprovação"; if(total>=26)return"Entrada imediata"; if(total>=20)return"Adaptação com supervisão"; return"2º dia de avaliação controlada"; }
+function badge(s){ return'<span class="badge b-'+s.key+'">'+s.label+'</span>'; }
+function dogAge(c){ if(!c.dataNasc)return c.idade||""; const d=daysBetween(c.dataNasc,today()); if(d<365)return Math.round(d/30)+" meses"; return Math.floor(d/365)+" ano(s)"; }
+function totalDiasHotel(dog){ return(dog.dailyLogs||[]).length; }
+
+/* ========== NAVEGAÇÃO ========== */
+let view="list",dogId=null,viewAssessId=null,query="",filterStatus="todos";
+const getDog=()=>DB.dogs.find(d=>d.id===dogId)||null;
+
+function render(){
+  const dog=getDog();
+  $("#backBtn").style.display=view==="list"?"none":"flex";
+  $("#expBtn").style.display=view==="list"?"flex":"none";
+  $("#impBtn").style.display=view==="list"?"flex":"none";
+  setProgress(0);
+  const app=$("#app"),fl=$("#float");fl.innerHTML="";
+  if(view==="list") renderList(app,fl);
+  else if(view==="profile"&&dog) renderProfile(app,dog);
+  else if(view==="cadastro") renderCadastro(app,fl,dog);
+  else if(view==="avaliacao"&&dog) renderAssess(app,fl,dog);
+  else if(view==="diario"&&dog) renderDaily(app,fl,dog);
+  else if(view==="ver"&&dog) renderReadOnly(app,dog);
+  else{view="list";renderList(app,fl);}
+  window.scrollTo(0,0);
+}
+function goBack(){
+  if(view==="profile")view="list";
+  else if(view==="cadastro")view=getDog()?"profile":"list";
+  else view="profile";
+  render();
+}
+
+/* ========== LISTA ========== */
+function renderList(app,fl){
+  const q=query.trim().toLowerCase();
+  let list=[...DB.dogs].sort((a,b)=>(a.cadastro.nome||"").localeCompare(b.cadastro.nome||""));
+  if(q) list=list.filter(d=>(d.cadastro.nome||"").toLowerCase().includes(q)||(d.cadastro.tutorNome||"").toLowerCase().includes(q));
+  if(filterStatus!=="todos") list=list.filter(d=>dogStatus(d).key===filterStatus);
+
+  const total=DB.dogs.length;
+  const counts={aprovado:0,supervisao:0,reprovado:0,sem:0,"2dia":0};
+  DB.dogs.forEach(d=>{ const k=dogStatus(d).key; counts[k]=(counts[k]||0)+1; });
+
+  let html='<div class="search"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="q" placeholder="Buscar por cão ou tutor…" value="'+esc(query)+'"></div>';
+  html+='<div class="filters">';
+  const fops=[["todos","Todos ("+total+")"],["aprovado","✓ Aprovados ("+counts.aprovado+")"],["supervisao","⚡ Supervisão ("+(counts.supervisao)+")"],["reprovado","✗ Reprovados ("+counts.reprovado+")"],["sem","— Sem avaliação ("+counts.sem+")"]];
+  fops.forEach(([k,l])=>{ html+='<button class="filt'+(filterStatus===k?" active":"")+'" data-f="'+k+'">'+l+'</button>'; });
+  html+='</div>';
+
+  if(DB.dogs.length===0){
+    html+='<div class="empty"><div style="opacity:.35;margin-bottom:10px">'+I.dog+'</div><p style="font-weight:700;color:var(--stone);margin:0">Nenhum cão cadastrado ainda.</p><p class="faint" style="margin:5px 0 0;font-size:13px">Toque em "Novo cão" para registrar o primeiro cadastro e avaliação.</p></div>';
+  } else if(list.length===0){
+    html+='<p class="empty">Nenhum resultado para este filtro.</p>';
+  } else {
+    html+='<ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:9px">';
+    list.forEach(d=>{
+      const s=dogStatus(d),la=lastAssessment(d),flag=hasActiveFlag(d);
+      const dias=totalDiasHotel(d);
+      const alert=flag?'<span class="alertpill">'+I.warn+' bandeira</span>':'';
+      html+='<li><button class="dogli" data-id="'+d.id+'">'
+        +'<span class="avatar">'+I.dog+'</span>'
+        +'<span class="grow">'
+        +'<span class="nm trunc" style="display:flex;align-items:center;gap:6px">'+esc(d.cadastro.nome||"Sem nome")+''+alert+'</span>'
+        +'<span class="meta trunc" style="display:block">'+esc(d.cadastro.raca||"Raça não informada")+' · Tutor: '+esc(d.cadastro.tutorNome||"—")+'</span>'
+        +'<span class="meta2" style="display:block">'+(la?"Última avaliação "+fmtDate(la.data)+" · "+la.total+"/32":" Sem avaliação")+(dias?" · "+dias+" diárias":"")+'</span>'
+        +'</span>'+badge(s)+'</button></li>';
+    });
+    html+='</ul>';
+  }
+  app.innerHTML=html;
+  const qi=$("#q"); if(qi){ qi.oninput=e=>{ query=e.target.value; const c=e.target.selectionStart; renderList(app,fl); try{$("#q").focus();$("#q").setSelectionRange(c,c);}catch(_){} }; }
+  $$(".filt").forEach(b=>b.onclick=()=>{ filterStatus=b.dataset.f; renderList(app,fl); });
+  $$(".dogli").forEach(b=>b.onclick=()=>{ dogId=b.dataset.id; view="profile"; render(); });
+  fl.innerHTML='<button class="fab" id="fab">'+I.plus+' Novo cão</button>';
+  $("#fab").onclick=()=>{ dogId=null; view="cadastro"; render(); };
+}
+
+/* ========== CHART SVG ========== */
+function svgChart(assessments){
+  const data=[...assessments].sort((a,b)=>a.data>b.data?1:-1);
+  const maxPts=32;
+  if(data.length===0) return'<p class="faint" style="text-align:center;padding:24px 0;margin:0;font-size:13px">Sem avaliações formais ainda.</p>';
+  const W=620,H=190,PL=32,PR=12,PT=14,PB=26,iw=W-PL-PR,ih=H-PT-PB;
+  const x=i=>data.length===1?PL+iw/2:PL+(iw*i/(data.length-1));
+  const y=v=>PT+ih*(1-v/maxPts);
+  let g='';
+  [0,8,16,20,26,maxPts].forEach(v=>{ const col=v===26?"#059669":v===20?"#d97706":"#e7e5e4";
+    g+='<line x1="'+PL+'" y1="'+y(v).toFixed(1)+'" x2="'+(W-PR)+'" y2="'+y(v).toFixed(1)+'" stroke="'+col+'" stroke-width="'+(v>=20?"1.2":"0.8")+'"'+(v>=20?' stroke-dasharray="4 4"':'')+'/>';
+    g+='<text x="'+(PL-4)+'" y="'+(y(v)+3).toFixed(1)+'" font-size="9" fill="#a8a29e" text-anchor="end">'+v+'</text>';
+  });
+  const b1=[],b2=[],b3=[];
+  data.forEach(d=>{ b1.push((d.sub&&d.sub.s1)||0); b2.push((d.sub&&d.sub.s2)||0); b3.push((d.sub&&d.sub.s3)||0); });
+  const drawLine=(arr,col)=>{ if(arr.length<2) return; g+='<polyline points="'+arr.map((v,i)=>x(i).toFixed(1)+","+y(v).toFixed(1)).join(" ")+'" fill="none" stroke="'+col+'" stroke-width="1.2" stroke-dasharray="3 3" opacity=".5"/>'; };
+  drawLine(b1,"#059669"); drawLine(b2,"#d97706"); drawLine(b3,"#7c3aed");
+  if(data.length>1) g+='<polyline points="'+data.map((d,i)=>x(i).toFixed(1)+","+y(d.total).toFixed(1)).join(" ")+'" fill="none" stroke="#115e59" stroke-width="2.5" stroke-linejoin="round"/>';
+  data.forEach((d,i)=>{
+    g+='<circle cx="'+x(i).toFixed(1)+'" cy="'+y(d.total).toFixed(1)+'" r="4" fill="#115e59"/>';
+    g+='<text x="'+x(i).toFixed(1)+'" y="'+(y(d.total)-8).toFixed(1)+'" font-size="10" font-weight="700" fill="#115e59" text-anchor="middle">'+d.total+'</text>';
+    g+='<text x="'+x(i).toFixed(1)+'" y="'+(H-10)+'" font-size="9" fill="#a8a29e" text-anchor="middle">'+fmtDate(d.data).slice(0,5)+'</text>';
+  });
+  return'<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="auto" role="img" aria-label="Gráfico de evolução da pontuação">'+g+'</svg>';
+}
+
+/* ========== PERFIL ========== */
+function renderProfile(app,dog){
+  const c=dog.cadastro,s=dogStatus(dog),la=lastAssessment(dog),flag=hasActiveFlag(dog);
+  const dias=totalDiasHotel(dog);
+  const sub=[c.raca,dogAge(c),c.sexo,c.castrado==="Sim"?"castrado(a)":null,(c.peso?c.peso+" kg":null)].filter(Boolean).join(" · ")||"Dados incompletos";
+
+  let info="";
+  if(c.temperamento&&c.temperamento.length) info+=chip("Temperamento",c.temperamento.join(", "));
+  if(c.jaAgressivo==="Sim") info+=chip("Histórico agressivo",c.agressivoDesc||"Sim",true);
+  if(c.medicacao==="Sim") info+=chip("Medicação",c.medicacaoQual||"Sim","warn");
+  if(c.restricoes==="Sim") info+=chip("Restrição alimentar",c.restricoesQuais||"Sim","warn");
+  if(c.vacinas==="Em dia") info+=chip("Vacinas","Em dia","ok");
+  else if(c.vacinas) info+=chip("Vacinas",c.vacinas,c.vacinas==="Atrasadas"?"danger":"");
+  if(c.antiparasitario==="Em dia") info+=chip("Antiparasitário","Em dia","ok");
+  else if(c.antiparasitario) info+=chip("Antiparasitário",c.antiparasitario,c.antiparasitario==="Atrasado"?"danger":"");
+  if(c.vetNome) info+=chip("Vet. referência",c.vetNome+(c.vetTel?" · "+c.vetTel:""));
+
+  const timeline=[];
+  (dog.assessments||[]).forEach(a=>timeline.push({type:"formal",date:a.data,ts:a.createdAt||0,ref:a}));
+  (dog.dailyLogs||[]).forEach(l=>timeline.push({type:"diario",date:l.data,ts:l.createdAt||0,ref:l}));
+  timeline.sort((x,y)=>x.date===y.date?(y.ts-x.ts):(y.date>x.date?1:-1));
+
+  const photoHtml=c.foto
+    ?'<div class="photo-wrap"><img src="'+esc(c.foto)+'" alt="Foto"></div>'
+    :'<div class="photo-wrap" style="width:52px;height:52px;font-size:10px">Sem foto</div>';
+
+  app.innerHTML=
+    (flag?'<div class="banner rose" style="margin-bottom:12px">'+I.shield+'<div><b>Bandeira vermelha registrada.</b> Este cão tem itens críticos na última avaliação. Revise antes de reintroduzir no grupo.</div></div>':'')
+    +'<div class="card" style="border-radius:18px;margin-bottom:12px">'
+    +'<div class="row" style="align-items:flex-start;gap:10px">'
+    +photoHtml
+    +'<div class="grow">'
+    +'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="font-size:20px;font-weight:700">'+esc(c.nome||"Sem nome")+'</span>'+badge(s)+'</div>'
+    +'<div class="muted" style="font-size:13px;margin-top:2px">'+esc(sub)+'</div>'
+    +'<div class="muted" style="font-size:13px">Tutor: '+esc(c.tutorNome||"—")+(c.tutorTelefone?' · <a href="tel:'+esc(c.tutorTelefone)+'">'+esc(c.tutorTelefone)+'</a>':'')+'</div>'
+    +(c.contatoEmergenciaNome?'<div class="muted" style="font-size:12px">Emergência: '+esc(c.contatoEmergenciaNome)+' '+esc(c.contatoEmergenciaTel||"")+'</div>':'')
+    +'</div>'
+    +'<button id="editBtn" title="Editar cadastro" style="background:none;border:none;color:var(--teal);padding:6px;border-radius:9px;flex-shrink:0">'+I.edit+'</button>'
+    +'</div>'
+    +(info?'<div class="infogrid">'+info+'</div>':'')
+    +'</div>'
+
+    +'<div class="statsrow">'
+    +'<div class="stat"><div class="sv">'+(la?la.total+"/32":"—")+'</div><div class="sk">Última pontuação</div></div>'
+    +'<div class="stat"><div class="sv">'+dias+'</div><div class="sk">Dias de estadia</div></div>'
+    +'<div class="stat"><div class="sv">'+((dog.assessments||[]).length)+'</div><div class="sk">Avaliações</div></div>'
+    +'</div>'
+
+    +'<div class="card" style="border-radius:18px;margin-bottom:12px">'
+    +'<div style="display:flex;align-items:center;gap:7px;color:#44403c;margin-bottom:8px"><span style="color:var(--teal)">'+I.act+'</span><b style="font-size:14px">Evolução da pontuação (0–32)</b></div>'
+    +svgChart(dog.assessments||[])
+    +'<div class="legend" style="margin-top:6px">'
+    +'<span style="color:#115e59">● total</span>'
+    +'<span style="color:#059669">– B1: manuseio</span>'
+    +'<span style="color:#d97706">– B2: grupo</span>'
+    +'<span style="color:#7c3aed">– B3: estímulos</span>'
+    +'<span>— verde (≥26) | — âmbar (≥20)</span>'
+    +'</div></div>'
+
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">'
+    +'<button id="newAssess" class="btn btn-teal">'+I.clip+' Nova avaliação</button>'
+    +'<button id="newDaily" class="btn btn-amber">'+I.cal+' Registro diário</button>'
+    +'</div>'
+    +'<div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">'
+    +(la?'<button id="showFeedback" class="btn-sm btn-stone" style="border-radius:9px">'+I.msg+' Script de feedback</button>':'')
+    +'<button id="printBtn" class="btn-sm" style="background:var(--stone-bg);border:1px solid var(--line);border-radius:9px;color:var(--stone)">'+I.print+' Imprimir</button>'
+    +'<button id="delDog" class="btn-sm" style="background:var(--rose-bg);border:1px solid var(--rose-line);border-radius:9px;color:var(--rose-d)">'+I.trash+' Excluir cadastro</button>'
+    +'</div>'
+
+    +'<div class="sec stone"><div class="h"><span class="t">Linha do tempo</span><span class="s">avaliações formais · registros diários</span></div>'
+    +(timeline.length===0?'<p class="faint" style="text-align:center;padding:18px 0;margin:0">Nenhum registro ainda.</p>'
+      :'<ol class="tl">'+timeline.map(t=>t.type==="formal"?formalNode(t.ref):dailyNode(t.ref)).join("")+'</ol>')
+    +'</div>';
+
+  $("#editBtn").onclick=()=>{ view="cadastro"; render(); };
+  $("#newAssess").onclick=()=>{ view="avaliacao"; render(); };
+  $("#newDaily").onclick=()=>{ view="diario"; render(); };
+  if($("#showFeedback")){ $("#showFeedback").onclick=()=>{
+    const script=FEEDBACK_SCRIPTS[la.decisao]||"";
+    const nome=c.nome||"o cão";
+    $("#fbTitle").textContent="Script de feedback — "+nome;
+    $("#fbContent").innerHTML='<pre style="white-space:pre-wrap;font-family:inherit;font-size:13px;line-height:1.6;color:var(--ink)">'+esc(script.replace(/\[Nome do cão\]/g,nome))+'</pre>';
+    $("#feedbackModal").classList.add("open");
+  }; }
+  $("#printBtn").onclick=()=>window.print();
+  $("#delDog").onclick=()=>{
+    if(!confirm("Tem certeza que quer excluir o cadastro de "+esc(dog.cadastro.nome||"este cão")+"? Esta ação não pode ser desfeita."))return;
+    DB.dogs=DB.dogs.filter(d=>d.id!==dog.id); saveDB(); view="list"; render(); showToast("Cadastro excluído.");
+  };
+  $$(".tlcard.formal").forEach(b=>b.onclick=()=>{ viewAssessId=b.dataset.id; view="ver"; render(); });
+}
+
+function chip(k,v,tone){ const cls=tone==="danger"?"danger":tone==="warn"?"warn":tone==="ok"?"ok":""; return'<div class="info'+( cls?" "+cls:"")+'"><div class="k">'+esc(k)+'</div><div class="v">'+esc(v)+'</div></div>'; }
+function formalNode(a){ const s=statusFromDecision(a.decisao),flag=a.redFlags&&a.redFlags.length;
+  return'<li><span class="node formal">'+I.clip+'</span>'
+    +'<button class="tlcard formal" data-id="'+a.id+'">'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="tag" style="color:var(--teal-d)">Avaliação formal</span><span class="faint" style="font-size:11px">'+fmtDate(a.data)+'</span></div>'
+    +'<div style="display:flex;align-items:center;gap:8px;margin-top:3px"><span style="font-size:22px;font-weight:700">'+a.total+'<span class="faint" style="font-size:13px">/32</span></span>'+badge(s)
+    +(flag?'<span style="color:var(--rose);font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:3px">'+I.warn+' '+flag+' bandeira(s)</span>':'')+'</div>'
+    +(a.avaliador?'<div class="faint" style="font-size:11px;margin-top:2px">Avaliador: '+esc(a.avaliador)+'</div>':'')
+    +'</button></li>';
+}
+function dailyNode(l){
+  const tone={"Calmo":"#047857","Agitado":"#b45309","Atenção":"#be123c","Neutro":"var(--stone)","Excelente":"#115e59"}[l.status]||"var(--stone)";
+  const incAlert=l.incidente&&l.incidente!=="Nenhum"?'<span class="alertpill" style="font-size:10px">'+esc(l.incidente)+'</span>':'';
+  const medConf=l.medicacoes&&l.medicacoes.filter(m=>m.confirmado).length;
+  return'<li><span class="node diario"></span><div class="tlcard diario">'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="tag" style="color:var(--amber-d);display:inline-flex;align-items:center;gap:4px">'+I.cal+' Registro diário</span><span class="faint" style="font-size:11px">'+fmtDate(l.data)+(l.monitor?' · '+esc(l.monitor):'')+'</span></div>'
+    +(l.status?'<div style="font-weight:700;margin-top:2px;font-size:14px;color:'+tone+'">'+esc(l.status)+(incAlert?' '+incAlert:'')+'</div>':'')
+    +(l.observacao?'<p class="muted" style="margin:3px 0 0;font-size:13px">'+esc(l.observacao)+'</p>':'')
+    +(l.comeu?'<div class="faint" style="font-size:11px;margin-top:3px">🍽 '+esc(l.comeu)+(l.fezes?' · 💩 '+esc(l.fezes):'')+(l.agua?' · 💧 '+esc(l.agua):'')+(medConf?' · 💊 Med. confirmada':'')+'</div>':'')
+    +'</div></li>';
+}
+
+/* ========== HELPERS DE FORM ========== */
+function fld(label,id,o){
+  o=o||{}; const v=o.value!=null?esc(o.value):"";
+  if(o.select){ const opts=(o.opts||[]).map(x=>'<option value="'+esc(x)+'"'+(x===o.value?' selected':'')+'>'+esc(x)+'</option>').join(""); return'<label class="fld"><span>'+esc(label)+'</span><select id="'+id+'"><option value="">— selecione —</option>'+opts+'</select>'+(o.hint?'<span class="hint">'+esc(o.hint)+'</span>':'')+'</label>'; }
+  if(o.textarea) return'<label class="fld"><span>'+esc(label)+'</span><textarea id="'+id+'" rows="'+(o.rows||2)+'" placeholder="'+esc(o.ph||"")+'">'+v+'</textarea>'+(o.hint?'<span class="hint">'+esc(o.hint)+'</span>':'')+'</label>';
+  return'<label class="fld"><span>'+esc(label)+'</span><input id="'+id+'" type="'+(o.type||"text")+'" value="'+v+'" placeholder="'+esc(o.ph||"")+'"></label>';
+}
+function pick(label,key,opts,sel,multi,sub){
+  let p='<div class="pickwrap"><span class="lbl">'+esc(label)+(sub?' <span class="faint" style="font-weight:400;font-size:12px">'+sub+'</span>':'')+'</span><div class="pills" data-key="'+key+'"'+(multi?' data-multi="1"':'')+'>';
+  opts.forEach(o=>{ const on=multi?(Array.isArray(sel)&&sel.includes(o)):(sel===o); p+='<button type="button" class="opt'+(on?' active':'')+'" data-val="'+esc(o)+'">'+esc(o)+'</button>'; });
+  return p+'</div></div>';
+}
+function toggleHTML(label,on,danger,attr){ return'<button type="button" class="toggle'+(danger?" danger":"")+(on?" on":"")+'" '+(attr||"")+'><span class="bx">'+(on?"✓":"")+'</span><span>'+esc(label)+'</span></button>'; }
+function sec(title,inner,o){ o=o||{}; return'<div class="sec '+(o.accent||"")+'"><div class="h"><span class="t">'+esc(title)+'</span>'+(o.sub?'<span class="s">'+esc(o.sub)+'</span>':'')+'</div>'+inner+'</div>'; }
+function scoredBlockHTML(id,items,label){
+  let h='<div class="scoredbox">';
+  items.forEach((it,i)=>{ h+='<div class="scored" data-block="'+id+'" data-i="'+i+'"><div class="q">'+esc(it.q)+'</div><div class="sopts">';
+    it.opts.forEach((o,j)=>{ h+='<button type="button" class="sopt" data-j="'+j+'" data-pts="'+o[1]+'">'+esc(o[0])+'<small>'+o[1]+' pt</small></button>'; });
+    h+='</div></div>'; });
+  h+='</div><div class="obs-bloco"><textarea rows="2" placeholder="Observação livre deste bloco (opcional)…" data-obs="'+id+'"></textarea></div>';
+  return h+'<div class="subtotal" id="sub-'+id+'">Subtotal: 0 / '+(items.length*2)+'</div>';
+}
+function savebar(saveLabel,accent){ return'<div class="savebar"><button class="btn btn-ghost" id="cancelBtn">'+I.x+' Cancelar</button><button class="btn '+(accent==="amber"?"btn-amber":"btn-teal")+'" id="saveBtn">'+I.save+' '+esc(saveLabel)+'</button></div>'; }
+function wirePicks(scope){
+  $$(".pills .opt",scope).forEach(b=>b.onclick=()=>{
+    const wrap=b.parentElement; const multi=wrap.dataset.multi;
+    if(multi){ b.classList.toggle("active"); } else { const was=b.classList.contains("active"); $$(".opt",wrap).forEach(x=>x.classList.remove("active")); if(!was)b.classList.add("active"); }
+    if(scope._onPick) scope._onPick(wrap.dataset.key);
+  });
+}
+function getPick(scope,key){ const w=$('.pills[data-key="'+key+'"]',scope); if(!w)return null; const a=$(".opt.active",w); return a?a.dataset.val:null; }
+function getPickMulti(scope,key){ const w=$('.pills[data-key="'+key+'"]',scope); if(!w)return[]; return $$(".opt.active",w).map(x=>x.dataset.val); }
+function gv(id){ const el=document.getElementById(id); return el?el.value.trim():""; }
+
+/* ========== FORM: CADASTRO (wizard 4 etapas) ========== */
+function renderCadastro(app,fl,dog){
+  const c=dog?dog.cadastro:{temperamento:[],fobias:[]};
+  const steps=["Tutor","Cão","Comportamento","Saúde"];
+  let stepHtml=steps.map((s,i)=>'<button class="ws'+(i===0?" active":"")+'" data-step="'+i+'">'+s+'</button>').join("");
+
+  app.innerHTML='<h2 class="scr">'+(dog?"Editar cadastro":"Novo cão")+'</h2>'
+    +'<p class="scr-sub">Preencha as 4 etapas. Os dados são salvos apenas ao final.</p>'
+    +'<div class="wizard-steps" id="wsteps">'+stepHtml+'</div>'
+
+    /* ETAPA 0: TUTOR */
+    +'<div class="step-panel active" id="sp0">'
+    +sec("Dados do tutor",'<div class="grid2">'+fld("Nome completo","f_tutor",{value:c.tutorNome})+fld("Telefone (WhatsApp)","f_tel",{value:c.tutorTelefone,type:"tel"})+'</div>'
+      +fld("Endereço","f_end",{value:c.endereco,ph:"Rua, número, bairro, cidade"})
+      +'<div class="grid2">'
+      +fld("Contato de emergência (nome)","f_cemNome",{value:c.contatoEmergenciaNome,ph:"Familiar ou responsável"})
+      +fld("Telefone de emergência","f_cemTel",{value:c.contatoEmergenciaTel,type:"tel"})
+      +'</div>'
+      +fld("Como nos conheceu?","f_origem",{value:c.origem,ph:"Instagram, indicação, Google…"}))
+    +'</div>'
+
+    /* ETAPA 1: CÃO */
+    +'<div class="step-panel" id="sp1">'
+    +sec("Dados do cão",'<div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:12px"><div><span style="font-size:13px;font-weight:600;color:#44403c;display:block;margin-bottom:5px">Foto do cão</span><label class="photo-wrap" id="photoLabel" title="Clique para adicionar foto">'
+        +(c.foto?'<img id="photoPreview" src="'+esc(c.foto)+'">':'<span id="photoPreview" style="text-align:center;font-size:11px;color:var(--faint)">📷<br>Adicionar</span>')
+        +'<input type="file" id="photoInput" accept="image/*" style="display:none"></label></div>'
+        +'<div class="grow"><div class="grid2">'+fld("Nome do cão","f_nome",{value:c.nome})+fld("Raça","f_raca",{value:c.raca})+'</div>'
+        +'<div class="grid2">'+fld("Data de nascimento","f_nasc",{value:c.dataNasc,type:"date"})+fld("Peso aprox. (kg)","f_peso",{value:c.peso,type:"number"})+'</div>'
+        +pick("Sexo","sexo",["Macho","Fêmea"],c.sexo)+pick("Castrado(a)?","castrado",["Sim","Não"],c.castrado)+'</div></div>'
+        +pick("Convive com outros animais em casa?","convive",["Sim","Não"],c.conviveOutros)
+        +pick("Já frequentou creche/hotel?","frequentou",["Sim","Não"],c.jaFrequentou)
+        +(c.jaFrequentou==="Sim"?fld("Onde? Como foi a experiência?","f_expCreche",{value:c.expCreche,textarea:true}):'<div id="wrap_creche" style="display:none">'+fld("Onde? Como foi a experiência?","f_expCreche",{value:c.expCreche,textarea:true})+'</div>'))
+    +'</div>'
+
+    /* ETAPA 2: COMPORTAMENTO */
+    +'<div class="step-panel" id="sp2">'
+    +sec("Comportamento declarado pelo tutor",
+        pick("Temperamento","temperamento",TEMPERAMENTOS,c.temperamento||[],true,"(marque todos)")
+        +pick("Reage a pessoas estranhas","reagePessoas",["Bem","Com medo","Rosna/late"],c.reagePessoas)
+        +pick("Reage a outros cães","reageCaes",["Bem","Ignora","Rosna/late"],c.reageCaes)
+        +pick("Toques/manipulação (patas, focinho, costas)","toques",["Tranquilo","Incomodado","Reage com agressividade"],c.toques)
+        +pick("Fobias conhecidas","fobias",FOBIAS,c.fobias||[],true)
+        +fld("Outras fobias / sensibilidades","f_fobiasout",{value:c.fobiasOutras})
+        +pick("Reação ao ficar sozinho","sozinho",["Tranquilo","Chora/late","Destrói coisas","Ansiedade severa"],c.sozinho)
+        +pick("Já apresentou comportamento agressivo?","jaagr",["Sim","Não"],c.jaAgressivo)
+        +'<div id="wrap_agr" style="display:'+(c.jaAgressivo==="Sim"?"block":"none")+'">'+fld("Descreva o ocorrido (com quem, contexto)","f_agrdesc",{value:c.agressivoDesc,textarea:true})+'</div>')
+    +'</div>'
+
+    /* ETAPA 3: SAÚDE */
+    +'<div class="step-panel" id="sp3">'
+    +sec("Saúde e cuidados",
+        pick("Vacinas","vacinas",["Em dia","Atrasadas","Não sabe"],c.vacinas)
+        +fld("Vacinas aplicadas (detalhe)","f_vacinasdet",{value:c.vacinasDetalhe,ph:"V8, antirrábica, gripe kennel…"})
+        +pick("Antiparasitário","antiparasitario",["Em dia","Atrasado","Não usa"],c.antiparasitario)
+        +'<div class="grid2">'+fld("Veterinário de referência (nome)","f_vetNome",{value:c.vetNome})+fld("Tel. veterinário","f_vetTel",{value:c.vetTel,type:"tel"})+'</div>'
+        +pick("Restrições/alergias alimentares?","restr",["Sim","Não"],c.restricoes)
+        +'<div id="wrap_restr" style="display:'+(c.restricoes==="Sim"?"block":"none")+'">'+fld("Quais restrições?","f_restrq",{value:c.restricoesQuais})+'</div>'
+        +pick("Autorizado a receber petiscos naturais?","petiscos",["Sim","Não"],c.autorizaPetiscos)
+        +pick("Usa medicação contínua?","medic",["Sim","Não"],c.medicacao)
+        +'<div id="wrap_med" style="display:'+(c.medicacao==="Sim"?"block":"none")+'">'+fld("Qual medicação / posologia","f_medq",{value:c.medicacaoQual})+fld("Horário(s) de administração","f_medhor",{value:c.medicacaoHorario,ph:"ex.: 7h e 19h"})+'</div>'
+        +fld("Limitação física ou sensibilidade","f_lim",{value:c.limitacao}))
+    +sec("Declaração do tutor",toggleHTML("O tutor declarou que as informações são verdadeiras e está ciente de que o cadastro não garante aprovação.",!!c.declaracao,false,'id="t_decl"'),{accent:"stone"})
+    +'</div>';
+
+  fl.innerHTML=savebar(dog?"Salvar alterações":"Salvar cadastro");
+
+  // Wizard nav
+  let currentStep=0;
+  function gotoStep(n){
+    const panels=$$(".step-panel"); const btns=$$(".ws");
+    panels.forEach((p,i)=>p.classList.toggle("active",i===n));
+    btns.forEach((b,i)=>{ b.classList.toggle("active",i===n); b.classList.toggle("done",i<n); });
+    currentStep=n; setProgress((n+1)/4*100);
+    window.scrollTo(0,0);
+  }
+  $$(".ws").forEach(b=>b.onclick=()=>gotoStep(parseInt(b.dataset.step)));
+
+  // Foto preview
+  $("#photoInput").onchange=e=>{ const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=ev=>{ const prev=$("#photoPreview"); if(prev.tagName==="IMG") prev.src=ev.target.result; else { prev.innerHTML=''; const img=document.createElement("img"); img.id="photoPreview"; img.src=ev.target.result; prev.parentElement.insertBefore(img,prev); prev.remove(); } }; r.readAsDataURL(f); };
+  $("#photoLabel").onclick=()=>$("#photoInput").click();
+
+  app._onPick=key=>{
+    if(key==="jaagr") $("#wrap_agr").style.display=getPick(app,"jaagr")==="Sim"?"block":"none";
+    if(key==="restr") $("#wrap_restr").style.display=getPick(app,"restr")==="Sim"?"block":"none";
+    if(key==="medic") $("#wrap_med").style.display=getPick(app,"medic")==="Sim"?"block":"none";
+    if(key==="frequentou") $("#wrap_creche").style.display=getPick(app,"frequentou")==="Sim"?"block":"none";
+  };
+  wirePicks(app);
+  const decl=$("#t_decl"); if(decl) decl.onclick=()=>{ decl.classList.toggle("on"); decl.querySelector(".bx").textContent=decl.classList.contains("on")?"✓":""; };
+  $("#cancelBtn").onclick=goBack;
+  $("#saveBtn").onclick=()=>{
+    const nome=gv("f_nome"); if(!nome){gotoStep(1); alert("Informe o nome do cão."); return;}
+    if(!gv("f_tutor")&&!gv("f_tel")){gotoStep(0); alert("Informe ao menos o nome ou telefone do tutor."); return;}
+    const foto=$("#photoPreview")&&$("#photoPreview").tagName==="IMG"?$("#photoPreview").src:c.foto||null;
+    const cad={
+      tutorNome:gv("f_tutor"),tutorTelefone:gv("f_tel"),endereco:gv("f_end"),origem:gv("f_origem"),
+      contatoEmergenciaNome:gv("f_cemNome"),contatoEmergenciaTel:gv("f_cemTel"),
+      nome,raca:gv("f_raca"),dataNasc:gv("f_nasc"),peso:gv("f_peso"),foto,
+      sexo:getPick(app,"sexo"),castrado:getPick(app,"castrado"),conviveOutros:getPick(app,"convive"),jaFrequentou:getPick(app,"frequentou"),expCreche:gv("f_expCreche"),
+      temperamento:getPickMulti(app,"temperamento"),reagePessoas:getPick(app,"reagePessoas"),reageCaes:getPick(app,"reageCaes"),
+      toques:getPick(app,"toques"),fobias:getPickMulti(app,"fobias"),fobiasOutras:gv("f_fobiasout"),
+      sozinho:getPick(app,"sozinho"),jaAgressivo:getPick(app,"jaagr"),agressivoDesc:gv("f_agrdesc"),
+      vacinas:getPick(app,"vacinas"),vacinasDetalhe:gv("f_vacinasdet"),antiparasitario:getPick(app,"antiparasitario"),
+      vetNome:gv("f_vetNome"),vetTel:gv("f_vetTel"),
+      restricoes:getPick(app,"restr"),restricoesQuais:gv("f_restrq"),
+      autorizaPetiscos:getPick(app,"petiscos"),medicacao:getPick(app,"medic"),medicacaoQual:gv("f_medq"),medicacaoHorario:gv("f_medhor"),
+      limitacao:gv("f_lim"),declaracao:document.getElementById("t_decl")?.classList.contains("on")||false,
+    };
+    if(dog){dog.cadastro=cad;}
+    else{dogId=uid(); DB.dogs.push({id:dogId,createdAt:Date.now(),cadastro:cad,assessments:[],dailyLogs:[]});}
+    saveDB(); clearDraft("cad"); showToast("✓ Cadastro salvo!"); view="profile"; render();
+  };
+}
+
+/* ========== FORM: AVALIAÇÃO (wizard 4 etapas) ========== */
+function renderAssess(app,fl,dog){
+  const maxPts=(BLOCO1.length+BLOCO2.length+BLOCO3.length)*2;
+  const steps=["Preparação","B1: Manuseio","B2: Grupo","B3: Estímulos / Decisão"];
+  let stepHtml=steps.map((s,i)=>'<button class="ws'+(i===0?" active":"")+'" data-step="'+i+'">'+s+'</button>').join("");
+
+  app.innerHTML='<h2 class="scr">Avaliação — '+esc(dog.cadastro.nome)+'</h2>'
+    +'<p class="scr-sub">'+fmtDate(today())+' · Complete as 4 etapas em ordem.</p>'
+    +'<div id="totbar" style="display:flex;justify-content:space-between;align-items:center;background:var(--teal-900);color:#fff;border-radius:12px;padding:9px 14px;margin-bottom:12px"><span style="font-size:13px">Pontuação parcial</span><span style="font-size:18px;font-weight:700" id="totalLive">0<span style="color:#7fd4cb;font-size:13px">/'+maxPts+'</span></span></div>'
+    +'<div class="wizard-steps" id="wsteps">'+stepHtml+'</div>'
+
+    /* ETAPA 0: PREPARAÇÃO */
+    +'<div class="step-panel active" id="sp0">'
+    +'<div class="grid2">'+fld("Data da avaliação","f_data",{value:today(),type:"date"})+fld("Avaliador (nome)","f_aval",{})+'</div>'
+    +sec("Leitura prévia de risco",LEITURA_PREVIA.map((l,i)=>toggleHTML(l,false,true,'data-rl="'+i+'"')).join(""),{accent:"rose",sub:"preencher antes da chegada do cão"})
+    +sec("Preparação do ambiente",'<div class="instr"><b>Confirme cada item antes de iniciar a avaliação.</b> A avaliação começa quando o cão entra no pátio.</div>'+PREPARACAO.map((p,i)=>toggleHTML(p,false,false,'data-pr="'+i+'"')).join(""),{accent:"stone"})
+    +sec("Bloco 0 — Chegada e leitura corporal",BLOCO0.map(b=>pick(b.label,"b0_"+b.k,b.opts,null)).join("")+'<p class="faint" style="font-size:12px;font-style:italic;margin:4px 0 0">Medo tende a RECUAR; agressividade tende a AVANÇAR. Nunca force interação. Observe calming signals (bocejo, lamber lábios, virar cabeça).</p>',{accent:"stone",sub:"observação — não pontuada"})
+    +'</div>'
+
+    /* ETAPA 1: BLOCO 1 */
+    +'<div class="step-panel" id="sp1">'
+    +'<div class="instr">Aproxime-se de forma <b>calma e previsível</b>. Teste toque em patas, focinho e costas e leve contenção. Avance em etapas — nunca de uma vez. Se o cão não permite manejo básico (colocar guia, conter), isso é sinal grave.</div>'
+    +sec("Bloco 1 — Manuseio e interação com humanos",scoredBlockHTML("b1",BLOCO1))
+    +'</div>'
+
+    /* ETAPA 2: BLOCO 2 */
+    +'<div class="step-panel" id="sp2">'
+    +'<div class="instr">Introdução <b>gradual e em 3 etapas</b>: (1) cão de porte menor/sexo oposto → (2) mesmo sexo/porte → (3) porte maior. Você está testando o novato, não o grupo. Use apenas cães equilibrados e sociáveis.</div>'
+    +sec("Bloco 2 — Comportamento em grupo",scoredBlockHTML("b2",BLOCO2))
+    +'</div>'
+
+    /* ETAPA 3: BLOCO 3 + DECISÃO */
+    +'<div class="step-panel" id="sp3">'
+    +'<div class="instr">Introduza brinquedo e petisco. Observe guarda de recurso, monta, perseguição. Faça <b>variação de som</b> (bater porta, manipular objeto) e observe a reação.</div>'
+    +sec("Bloco 3 — Brinquedos, petiscos e reação a estímulos",scoredBlockHTML("b3",BLOCO3))
+    +sec("Bandeiras vermelhas",RED_FLAGS.map((r,i)=>toggleHTML(r,false,true,'data-rf="'+i+'"')).join("")+'<div id="flagBanner"></div>',{accent:"rose",sub:"reprovação imediata — anula pontuação"})
+    +sec("Decisão final",
+        '<div style="background:var(--stone-bg);border-radius:12px;padding:10px 14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center"><span class="muted" style="font-size:14px">Pontuação total</span><span style="font-size:20px;font-weight:700" id="totalBox">0/'+maxPts+'</span></div>'
+        +'<p class="muted" style="font-size:12px;margin:0 0 8px">Sugestão: <b id="sugg">—</b></p>'
+        +'<div class="pills" data-key="decisao" style="flex-direction:column;gap:6px" id="decGroup">'
+        +DECISOES.map(d=>'<button type="button" class="opt" data-val="'+esc(d)+'" style="border-radius:12px;padding:12px;text-align:left;width:100%">'+esc(d)+'</button>').join("")
+        +'</div>'
+        +fld("Comportamento observado que fundamenta a decisão","f_fund",{textarea:true,rows:3,ph:"Ex.: O comportamento observado compromete a segurança do ambiente coletivo.",hint:"Use linguagem técnica descritiva. Não rotule o cão."}))
+    +sec("Sugestões pós-avaliação",'<div class="instr" style="margin-bottom:10px">Se reprovado ou 2º dia, registre as recomendações ao tutor abaixo.</div>'
+        +pick("Recomendações","recomendacoes",["Adestramento profissional","Castração/castração","Socialização progressiva","Medicação veterinária","Consulta comportamental","Reavaliar em 60 dias"],[],"multi")
+        +fld("Observações adicionais ao tutor","f_obstutor",{textarea:true,ph:"Orientações específicas para este cão e tutor."}),{accent:"purple",sub:"opcional"})
+    +'<p class="faint" style="font-size:12px;font-style:italic;margin-bottom:8px">Após salva, a avaliação fica somente leitura para preservar a integridade do registro.</p>'
+    +'</div>';
+
+  fl.innerHTML=savebar("Salvar avaliação");
+
+  // Wizard assess
+  let currentStep=0;
+  function gotoStepA(n){
+    $$(".step-panel").forEach((p,i)=>p.classList.toggle("active",i===n));
+    $$(".ws").forEach((b,i)=>{b.classList.toggle("active",i===n);b.classList.toggle("done",i<n);});
+    currentStep=n; setProgress((n+1)/4*100); window.scrollTo(0,0);
+  }
+  $$(".ws").forEach(b=>b.onclick=()=>gotoStepA(parseInt(b.dataset.step)));
+
+  function recompute(){
+    const subs={};
+    ["b1","b2","b3"].forEach(bid=>{
+      let s=0; $$('.scored[data-block="'+bid+'"]').forEach(sc=>{ const a=$(".sopt.active",sc); if(a) s+=parseInt(a.dataset.pts,10); });
+      subs[bid]=s; const el=$("#sub-"+bid); if(el) el.textContent="Subtotal: "+s+" / "+(bid==="b1"?BLOCO1.length*2:bid==="b2"?BLOCO2.length*2:BLOCO3.length*2);
+    });
+    const total=(subs.b1||0)+(subs.b2||0)+(subs.b3||0);
+    const livEl=$("#totalLive"); if(livEl) livEl.innerHTML=total+'<span style="color:#7fd4cb;font-size:13px">/'+maxPts+'</span>';
+    const boxEl=$("#totalBox"); if(boxEl) boxEl.textContent=total+"/"+maxPts;
+    const flag=$$('.toggle[data-rf].on').length>0;
+    const sugg=suggestDecision(total,flag);
+    const suggEl=$("#sugg"); if(suggEl) suggEl.textContent=sugg+(flag?" (bandeira vermelha)":"");
+    const dg=$("#decGroup"); if(dg){
+      $$(".opt",dg).forEach(o=>{ const isR=o.dataset.val==="Reprovação"; if(flag&&!isR){o.classList.add("pill-lock");o.classList.remove("active");}else o.classList.remove("pill-lock"); });
+      if(flag){$$(".opt",dg).forEach(o=>o.classList.remove("active")); const ro=$('.opt[data-val="Reprovação"]',dg); if(ro)ro.classList.add("active");}
+    }
+    const fb=$("#flagBanner"); if(fb) fb.innerHTML=flag?'<div class="banner rose" style="margin-top:10px">'+I.shield+'<div><b>Reprovação imediata.</b> Bandeira(s) vermelha(s) marcada(s) — decisão travada. Em caso de dúvida, agende 2º dia de avaliação controlada. Nunca aprove por pena.</div></div>':'';
+  }
+
+  $$(".scored .sopt").forEach(b=>b.onclick=()=>{ const w=b.parentElement; const was=b.classList.contains("active"); $$(".sopt",w).forEach(x=>x.classList.remove("active")); if(!was)b.classList.add("active"); recompute(); });
+  $$(".toggle[data-rf],.toggle[data-rl],.toggle[data-pr]").forEach(t=>t.onclick=()=>{ t.classList.toggle("on"); t.querySelector(".bx").textContent=t.classList.contains("on")?"✓":""; recompute(); });
+  app._onPick=null; wirePicks(app); recompute();
+
+  $("#cancelBtn").onclick=goBack;
+  $("#saveBtn").onclick=()=>{
+    const aval=gv("f_aval"); if(!aval){gotoStepA(0);alert("Informe o nome do avaliador.");return;}
+    const dec=getPick(app,"decisao"); if(!dec){gotoStepA(3);alert("Defina a decisão final.");return;}
+    const readBlock=(bid,cfg)=>cfg.map((it,i)=>{ const sc=$('.scored[data-block="'+bid+'"][data-i="'+i+'"]'); const a=$(".sopt.active",sc); return a?parseInt(a.dataset.j,10):null; });
+    const b1v=readBlock("b1",BLOCO1),b2v=readBlock("b2",BLOCO2),b3v=readBlock("b3",BLOCO3);
+    const sumB=(arr,cfg)=>arr.reduce((s,j,i)=>s+(j==null?0:cfg[i].opts[j][1]),0);
+    const s1=sumB(b1v,BLOCO1),s2=sumB(b2v,BLOCO2),s3=sumB(b3v,BLOCO3);
+    const b0={}; BLOCO0.forEach(b=>{ const v=getPick(app,"b0_"+b.k); if(v) b0[b.k]=v; });
+    const obsB1=$('.obs-bloco textarea[data-obs="b1"]'),obsB2=$('.obs-bloco textarea[data-obs="b2"]'),obsB3=$('.obs-bloco textarea[data-obs="b3"]');
+    const assess={
+      id:uid(),createdAt:Date.now(),data:gv("f_data")||today(),avaliador:aval,
+      leituraPrevia:$$('.toggle[data-rl].on').map(t=>LEITURA_PREVIA[+t.dataset.rl]),
+      preparacao:$$('.toggle[data-pr].on').map(t=>PREPARACAO[+t.dataset.pr]),
+      bloco0:b0,bloco1:b1v,bloco2:b2v,bloco3:b3v,
+      obsB1:obsB1?obsB1.value.trim():"",obsB2:obsB2?obsB2.value.trim():"",obsB3:obsB3?obsB3.value.trim():"",
+      sub:{s1,s2,s3},total:s1+s2+s3,
+      redFlags:$$('.toggle[data-rf].on').map(t=>RED_FLAGS[+t.dataset.rf]),
+      decisao:dec,fundamentacao:gv("f_fund"),
+      recomendacoes:getPickMulti(app,"recomendacoes"),obsTutor:gv("f_obstutor"),
+    };
+    dog.assessments.push(assess); saveDB(); clearDraft("aval_"+dog.id); showToast("✓ Avaliação salva!"); view="profile"; render();
+  };
+}
+
+/* ========== FORM: REGISTRO DIÁRIO ========== */
+function renderDaily(app,fl,dog){
+  const c=dog.cadastro; const temMed=c.medicacao==="Sim"&&c.medicacaoQual;
+  let medRows="";
+  if(temMed){ const meds=c.medicacaoQual.split(/[,;\/]/).map(m=>m.trim()).filter(Boolean);
+    medRows=meds.map((m,i)=>'<div class="medrow"><input type="checkbox" id="med'+i+'" style="width:18px;height:18px;accent-color:var(--teal)"><span class="medname">'+esc(m)+'</span><label style="font-size:12px;color:var(--muted)">Horário:</label><input type="time" id="medhor'+i+'"></div>').join("");
+  }
+
+  const qrows=QUICK_FRENTES.map(fr=>'<tr><td class="fr">'+fr+'</td>'+QUICK_COLS.map(col=>'<td><button type="button" class="qcell" data-fr="'+fr+'" data-col="'+col+'"></button></td>').join("")+'</tr>').join("");
+
+  app.innerHTML='<h2 class="scr">Registro diário — '+esc(c.nome)+'</h2>'
+    +'<p class="scr-sub">Registro rápido da estadia. Não substitui avaliação formal.</p>'
+
+    +'<div class="grid2">'+fld("Data","f_data",{value:today(),type:"date"})+fld("Monitor responsável","f_monitor",{ph:"Nome do monitor de plantão"})+'</div>'
+    +pick("Status do dia","status",DAILY_STATUS,null)
+    +fld("Observação livre","f_obs",{textarea:true,rows:3,ph:"Ex.: dia tranquilo, brincou com o grupo, comeu bem, ficou mais quieto à tarde…"})
+
+    +sec("Alimentação e saúde",
+        pick("Alimentação","comeu",COMEU_OPTS,null)
+        +pick("Fezes","fezes",FEZES_OPTS,null)
+        +pick("Ingestão de água","agua",AGUA_OPTS,null)
+        +pick("Incidente do dia","incidente",INCIDENTE_OPTS,null)
+        +'<div id="wrap_incid" style="display:none">'+fld("Descreva o incidente","f_incidesc",{textarea:true})+'</div>',{accent:"amber"})
+
+    +(temMed?sec("Medicação","<p style=\"font-size:13px;color:var(--muted);margin-bottom:8px\">Confirme as medicações administradas hoje.</p>"+medRows,{accent:"purple"}):"")
+
+    +'<button type="button" id="toggleQuick" style="background:none;border:none;color:var(--amber-d);font-weight:600;text-decoration:underline;font-size:14px;margin-bottom:12px;padding:0">+ Adicionar reavaliação rápida estruturada</button>'
+    +'<div id="quickWrap" style="display:none">'
+      +sec("Reavaliação rápida",'<div style="overflow-x:auto"><table class="qtab"><thead><tr><th style="text-align:left">Frente</th>'+QUICK_COLS.map(c=>'<th>'+c+'</th>').join("")+'</tr></thead><tbody>'+qrows+'</tbody></table></div>'
+        +'<div style="margin-top:10px">'+pick("Resultado da reavaliação","resultado",["Liberado","Liberado c/ supervisão","Reavaliar completo"],null)+'</div>',{accent:"stone",sub:"clientes recorrentes / reentrada"})
+    +'</div>';
+
+  fl.innerHTML=savebar("Salvar registro","amber");
+  app._onPick=key=>{ if(key==="incidente") $("#wrap_incid").style.display=getPick(app,"incidente")==="Nenhum"||!getPick(app,"incidente")?"none":"block"; };
+  wirePicks(app);
+  $("#toggleQuick").onclick=()=>{ const w=$("#quickWrap"); const open=w.style.display!=="none"; w.style.display=open?"none":"block"; $("#toggleQuick").textContent=(open?"+ Adicionar":"− Ocultar")+" reavaliação rápida estruturada"; };
+  $$(".qcell").forEach(b=>b.onclick=()=>{ b.classList.toggle("on"); b.textContent=b.classList.contains("on")?"✓":""; });
+  $("#cancelBtn").onclick=goBack;
+  $("#saveBtn").onclick=()=>{
+    const status=getPick(app,"status"); const obs=gv("f_obs");
+    if(!status&&!obs){alert("Marque um status ou escreva uma observação.");return;}
+    const open=$("#quickWrap").style.display!=="none";
+    let quick=null; if(open){ quick={}; QUICK_FRENTES.forEach(fr=>{ quick[fr]={}; QUICK_COLS.forEach(col=>{ const c2=$('.qcell[data-fr="'+fr+'"][data-col="'+col+'"]'); quick[fr][col]=c2?c2.classList.contains("on"):false; }); }); }
+    let medicacoes=[];
+    if(temMed){ const meds=c.medicacaoQual.split(/[,;\/]/).map(m=>m.trim()).filter(Boolean);
+      meds.forEach((m,i)=>{ const cb=document.getElementById("med"+i); const hor=document.getElementById("medhor"+i); if(cb) medicacoes.push({nome:m,confirmado:cb.checked,horario:hor?hor.value:""}); }); }
+    const log={
+      id:uid(),createdAt:Date.now(),data:gv("f_data")||today(),monitor:gv("f_monitor"),
+      status,observacao:obs,comeu:getPick(app,"comeu"),fezes:getPick(app,"fezes"),agua:getPick(app,"agua"),
+      incidente:getPick(app,"incidente"),incidenteDesc:gv("f_incidesc"),
+      medicacoes,quick,resultado:open?getPick(app,"resultado"):null,
+    };
+    dog.dailyLogs.push(log); saveDB(); showToast("✓ Registro salvo!"); view="profile"; render();
+  };
+}
+
+/* ========== AVALIAÇÃO SOMENTE LEITURA ========== */
+function renderReadOnly(app,dog){
+  const a=(dog.assessments||[]).find(x=>x.id===viewAssessId);
+  if(!a){app.innerHTML='<p class="faint">Avaliação não encontrada.</p>';return;}
+  const s=statusFromDecision(a.decisao);
+  const maxPts=(BLOCO1.length+BLOCO2.length+BLOCO3.length)*2;
+  const roBlock=(title,items,vals,subtotal,obs)=>{
+    let r='<div class="scoredbox" style="padding:0">';
+    items.forEach((it,i)=>{ const v=vals[i]; r+='<div style="display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border-bottom:1px solid #f5f5f4;font-size:13px"><span class="muted">'+esc(it.q)+'</span><span style="font-weight:600;text-align:right;flex:0 0 auto;font-size:13px">'+(v==null?"—":esc(it.opts[v][0])+" ("+it.opts[v][1]+")")+'</span></div>'; });
+    let res='</div><div class="subtotal">Subtotal: '+(subtotal||0)+' / '+(items.length*2)+'</div>';
+    if(obs) res+='<div style="background:var(--stone-bg);border-radius:9px;padding:8px 10px;font-size:13px;color:var(--muted);margin-top:6px">'+esc(obs)+'</div>';
+    return sec(title,r+res);
+  };
+  let html='<div style="display:flex;align-items:center;gap:7px;margin-bottom:12px;color:var(--muted)">'+I.lock+'<span style="font-size:13px">Registro somente leitura · '+fmtDate(a.data)+'</span></div>'
+    +'<div class="card" style="border-radius:18px;margin-bottom:14px;display:flex;align-items:center;gap:12px">'
+    +'<span style="font-size:28px;font-weight:700">'+a.total+'<span class="faint" style="font-size:14px">/'+maxPts+'</span></span>'+badge(s)
+    +'<div style="margin-left:auto;text-align:right;font-size:12px" class="muted">Avaliador<br><b style="color:#44403c">'+esc(a.avaliador||"—")+'</b></div></div>';
+  if(a.redFlags&&a.redFlags.length){ html+='<div style="background:var(--rose-bg);border:1px solid var(--rose-line);border-radius:12px;padding:11px;margin-bottom:14px"><div style="display:flex;align-items:center;gap:7px;color:var(--rose);font-weight:700;font-size:14px;margin-bottom:6px">'+I.warn+' Bandeiras vermelhas registradas</div><ul style="margin:0;padding-left:18px;color:var(--rose-d);font-size:13px">'+a.redFlags.map(r=>'<li>'+esc(r)+'</li>').join("")+'</ul></div>'; }
+  if(a.leituraPrevia&&a.leituraPrevia.length) html+=sec("Leitura prévia de risco",'<div class="pills">'+a.leituraPrevia.map(t=>'<span class="badge b-reprovado">'+esc(t)+'</span>').join("")+'</div>',{accent:"rose"});
+  if(a.bloco0&&Object.keys(a.bloco0).length){ let g='<div class="infogrid">'; BLOCO0.forEach(b=>{ if(a.bloco0[b.k]) g+=chip(b.label,a.bloco0[b.k]); }); html+=sec("Bloco 0 — Chegada",g+'</div>',{accent:"stone"}); }
+  html+=roBlock("Bloco 1 — Manuseio e interação com humanos",BLOCO1,a.bloco1,a.sub&&a.sub.s1,a.obsB1);
+  html+=roBlock("Bloco 2 — Comportamento em grupo",BLOCO2,a.bloco2,a.sub&&a.sub.s2,a.obsB2);
+  html+=roBlock("Bloco 3 — Brinquedos, petiscos e estímulos",BLOCO3,a.bloco3,a.sub&&a.sub.s3,a.obsB3);
+  html+=sec("Decisão final",'<div style="background:var(--teal-50);border-radius:12px;padding:11px"><div style="font-weight:700;color:var(--teal-d);font-size:15px">'+esc(a.decisao)+'</div>'+(a.fundamentacao?'<p class="muted" style="margin:5px 0 0;font-size:13px">'+esc(a.fundamentacao)+'</p>':'')+'</div>');
+  if(a.recomendacoes&&a.recomendacoes.length) html+=sec("Recomendações ao tutor",'<div class="pills">'+a.recomendacoes.map(r=>'<span class="badge b-supervisao">'+esc(r)+'</span>').join("")+'</div>'+(a.obsTutor?'<p class="muted" style="font-size:13px;margin-top:8px">'+esc(a.obsTutor)+'</p>':''),{accent:"purple"});
+  html+='<button class="btn btn-stone" id="backProf" style="margin-top:8px">Voltar ao perfil</button>';
+  app.innerHTML=html;
+  $("#backProf").onclick=()=>{ view="profile"; render(); };
+}
+
+/* ========== EXPORT / IMPORT ========== */
+function exportJSON(){
+  const blob=new Blob([JSON.stringify(DB,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob); const a=document.createElement("a");
+  a.href=url; a.download="hotel-canino-"+today()+".json"; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); showToast("✓ Dados exportados");
+}
+function importJSON(file){
+  const r=new FileReader();
+  r.onload=()=>{ try{ const p=JSON.parse(r.result); if(!p||!Array.isArray(p.dogs)) throw 0;
+    const map=new Map(DB.dogs.map(d=>[d.id,d])); p.dogs.forEach(d=>map.set(d.id,d)); DB.dogs=[...map.values()];
+    saveDB(); view="list"; render(); showToast("✓ "+p.dogs.length+" cão(es) importado(s)");
+  }catch(e){ alert("Arquivo inválido. Use um JSON exportado por esta ferramenta."); } };
+  r.readAsText(file);
+}
+
+/* ========== INIT ========== */
+$("#backBtn").onclick=goBack;
+$("#expBtn").onclick=()=>{ if(DB.dogs.length===0){alert("Nada para exportar.");return;} exportJSON(); };
+$("#impBtn").onclick=()=>$("#fileIn").click();
+$("#fileIn").onchange=e=>{ if(e.target.files[0]) importJSON(e.target.files[0]); e.target.value=""; };
+loadDB(); render();
+</script>
+</body>
+</html>
